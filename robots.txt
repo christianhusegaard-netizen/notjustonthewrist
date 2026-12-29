@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://notjustonthewrist.com/sitemap.xml
