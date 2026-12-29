@@ -3122,6 +3122,15 @@
                 || null;
         }
 
+        // Page titles: each view gets its own browser-tab title. Google
+        // Analytics records page views (including in-page navigation) under
+        // the current title, so this is what makes individual articles show
+        // up in the Pages and screens report.
+        const SITE_TITLE = document.title;
+        function setPageTitle(t) {
+            document.title = t ? t + ' | Not Just On The Wrist' : SITE_TITLE;
+        }
+
         function showArticle(id, opts) {
             const article = articles.find(a => a.id === id);
             if (!article) return;
@@ -3130,20 +3139,14 @@
             document.getElementById('drawingsPage').classList.remove('active');
             document.getElementById('newslettersPage').classList.remove('active');
 
+            setPageTitle(article.title);
+
             // Update the URL hash so this view has a shareable link.
             const desired = '#' + articleSlug(article);
             if (!opts || !opts.skipHashUpdate) {
                 if (window.location.hash !== desired) {
                     history.pushState({ articleId: article.id }, '', desired);
                 }
-            }
-
-            // Track article view in Google Analytics
-            if (typeof gtag === 'function') {
-                gtag('config', 'G-YYTVXZP9HH', {
-                    page_path: '/' + desired,
-                    page_title: article.title
-                });
             }
 
             const page = document.getElementById('articlePage');
@@ -3224,6 +3227,7 @@
             document.getElementById('homepage').style.display = 'block';
             document.querySelector('.brand-filter-wrap').style.display = '';
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            setPageTitle('');
             // Clear the hash so the URL reflects the homepage.
             if ((!opts || !opts.skipHashUpdate) && window.location.hash) {
                 history.pushState({}, '', window.location.pathname + window.location.search);
@@ -3239,11 +3243,9 @@
             document.getElementById('aboutPage').classList.add('active');
             document.querySelector('.brand-filter-wrap').style.display = 'none';
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            setPageTitle('About');
             if (!opts || !opts.skipHashUpdate) {
                 history.pushState({}, '', window.location.pathname + window.location.search + '#about');
-            }
-            if (typeof gtag === 'function') {
-                gtag('config', 'G-YYTVXZP9HH', { page_path: '/#about', page_title: 'About' });
             }
         }
 
@@ -3256,11 +3258,9 @@
             document.getElementById('linksPage').classList.add('active');
             document.querySelector('.brand-filter-wrap').style.display = 'none';
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            setPageTitle('Useful Links');
             if (!opts || !opts.skipHashUpdate) {
                 history.pushState({}, '', window.location.pathname + window.location.search + '#useful-links');
-            }
-            if (typeof gtag === 'function') {
-                gtag('config', 'G-YYTVXZP9HH', { page_path: '/#useful-links', page_title: 'Useful Links' });
             }
         }
 
@@ -3276,12 +3276,10 @@
 
             renderDrawingsGrid();
 
+            setPageTitle('Technical Drawings');
             if (!opts.skipHashUpdate) {
                 const hash = opts.highlightSlug ? '#technical-drawing-' + opts.highlightSlug : '#technical-drawings';
                 history.pushState({}, '', window.location.pathname + window.location.search + hash);
-            }
-            if (typeof gtag === 'function') {
-                gtag('config', 'G-YYTVXZP9HH', { page_path: '/#technical-drawings', page_title: 'Technical Drawings' });
             }
 
             // Highlight and scroll to a specific drawing, if requested —
@@ -3491,11 +3489,9 @@
                 <div class="nl-divider"></div>
                 <div class="nl-archive">${items}</div>
                 <div class="nl-soon">Email subscriptions are coming soon.</div>`;
+            setPageTitle('Newsletters');
             if (!opts || !opts.skipHashUpdate) {
                 history.pushState({}, '', window.location.pathname + window.location.search + '#newsletters');
-            }
-            if (typeof gtag === 'function') {
-                gtag('config', 'G-YYTVXZP9HH', { page_path: '/#newsletters', page_title: 'Newsletters' });
             }
         }
 
@@ -3536,11 +3532,9 @@
                 </div>
                 <div class="nl-soon">Email subscriptions are coming soon.</div>`;
             const hash = '#newsletter-' + n.slug;
+            setPageTitle('The Monthly Launch Edit — ' + n.month);
             if (!opts || !opts.skipHashUpdate) {
                 history.pushState({}, '', window.location.pathname + window.location.search + hash);
-            }
-            if (typeof gtag === 'function') {
-                gtag('config', 'G-YYTVXZP9HH', { page_path: '/' + hash, page_title: 'The Monthly Launch Edit — ' + n.month });
             }
         }
 
