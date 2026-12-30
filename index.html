@@ -1306,6 +1306,21 @@
         .fade-out { opacity: 0; }
 
         /* ===== LIKE BUTTON ===== */
+        .share-section {
+            margin-top: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .share-url {
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            color: var(--text-light);
+            overflow-wrap: anywhere;
+        }
+
         .like-section {
             border-top: 1px solid var(--border);
             padding-top: 32px;
@@ -1442,6 +1457,7 @@
                     <button class="brand-btn" data-brand="Lang &amp; Heyne" onclick="filterByBrand('Lang &amp; Heyne', this)">Lang &amp; Heyne</button>
                     <button class="brand-btn" data-brand="Seiko" onclick="filterByBrand('Seiko', this)">Seiko</button>
                     <button class="brand-btn" data-brand="TAG Heuer" onclick="filterByBrand('TAG Heuer', this)">TAG Heuer</button>
+                    <button class="brand-btn" data-brand="Tutima" onclick="filterByBrand('Tutima', this)">Tutima</button>
                     <button class="brand-btn" data-brand="Union Glashütte" onclick="filterByBrand('Union Glashütte', this)">Union Glashütte</button>
                     <button class="brand-btn" data-brand="Venezianico" onclick="filterByBrand('Venezianico', this)">Venezianico</button>
                 </span>
@@ -1727,6 +1743,31 @@
 
         // ===== ARTICLE DATA =====
         const articles = [
+            {
+                id: 44,
+                title: "Tutima Patria 6612-11 — Light Blue, Lightly Worn",
+                deck: "A warm welcome at Tutima Glashütte, a look inside the workshop, and a light blue dial in Grade 5 titanium that I haven't stopped thinking about.",
+                brand: "Tutima",
+                tags: ["Tutima", "Other Watches", "Aspirational Watches"],
+                author: "Not Just on the Wrist",
+                date: "December 30, 2026",
+                image: "images/tutima-patria-light-blue.jpg",
+                body: `
+                    <p>Glashütte is a small town with a long list of watchmakers, and on our trip in November we tried to see as many of them as we could. We spent long hours at Union Glashütte and Glashütte Original. Our time at Tutima Glashütte was shorter, but it stayed with me all the same.</p>
+                    <p>From the moment we arrived, the welcome was warm and personal. Nobody was in a hurry to get us out the door, and every question was met with patience and a smile. That kind of hospitality says something about a company before you've seen a single watch.</p>
+                    <p>What struck me in the workshop was the attention to detail, and how much of it we were allowed to see up close. At one station, a Swiss-made finishing machine was set up for the fine brushing of movement parts, with micrometer dials controlling every fraction of a millimetre. A little further on, we got to hold freshly finished, gold-toned plates engraved with "Made in Germany" and "Adjusted to five positions", and then saw them again on the assembly benches, surrounded by tweezers, screwdrivers and the watchmaker's trusted blue Rodico.</p>
+                    <p>Tutima's in-house hand-wound Calibre 617 is assembled, decorated and adjusted by hand: 171 parts, a three-quarter plate, gold chatons held by blued screws, and a free-sprung balance with a hand-bent Breguet overcoil. Seeing the people who do this work, calmly and precisely, made the finished watches feel less like products and more like objects made by someone.</p>
+                    <p>Then came the best part. The team let us try on a wide range of their watches, from several Patria models to the sporty M2 line that grew out of Tutima's pilot-watch heritage.</p>
+                    <div class="pull-quote">I knew within seconds that this was the one I would remember.</div>
+                    <p>The watch that stopped me was the Patria 6612-11, the simple three-hander with small seconds and a light blue dial.</p>
+                    <p>The dial is the star. It has a fine pyramid texture that catches the light and breaks it into a pattern of tiny facets, so the colour shifts from soft sky to pale ice as you turn your wrist. The polished applied indices and slim hands keep everything clean and calm, and the recessed small seconds at six adds just enough depth.</p>
+                    <p>Then there is the case. It is 41mm in polished Grade 5 titanium, and it is astonishingly light. I expected a dress watch of this size to have some weight to it, but on the wrist it almost disappears. The polish is so good that you'd take it for steel until you pick it up. Paired with a graphite-grey sheepskin strap, the whole watch feels relaxed, modern and quietly confident. Turn it over and the 617 is there to admire through the sapphire caseback, with 65 hours of power reserve when fully wound.</p>
+                    <p>At €8,600, it sits in the same territory as the Kudoke 1 I wrote about recently. Two hand-wound watches from Saxony at similar prices, with completely different characters.</p>
+                    <p>This trip confirmed something I keep coming back to. German watchmaking offers a remarkable range of brands at very different price points. Some use modified standard movements, others make their own. What they share is an unmistakable German quality impression: solid, honest and carefully finished.</p>
+                    <p>Tutima did not disappoint on that account.</p>
+                    <p>We left with the feeling of having seen a new side of Glashütte watchmaking, and I left with a list of things I want to learn more about. I hope to come back one day, and I have a feeling a Tutima will find its way into my collection at some point. If it does, I know where I'd start.</p>
+                `
+            },
             {
                 id: 43,
                 title: "Kudoke 1 — Pure Understatement from Saxony",
@@ -3131,6 +3172,39 @@
                 || null;
         }
 
+        // Shareable link: each article also has a static page under
+        // /articles/ (built by tools/build-pages.js) with its own title,
+        // description and photo preview for Facebook, WhatsApp and LinkedIn.
+        function staticSlug(article) {
+            return String(article.title).toLowerCase()
+                .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[\u2010-\u2015\u2212]/g, '-')
+                .replace(/[''"`]/g, '')
+                .replace(/&/g, ' and ')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+        function shareUrl(article) {
+            return 'https://notjustonthewrist.com/articles/' + staticSlug(article) + '.html';
+        }
+        function shareArticle(id) {
+            const article = articles.find(a => a.id === id);
+            if (!article) return;
+            const url = shareUrl(article);
+            const label = document.getElementById('share-label-' + id);
+            const done = text => { if (label) { label.textContent = text; setTimeout(() => { label.textContent = 'Copy link'; }, 2500); } };
+            if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+                navigator.share({ title: article.title, url }).catch(() => {});
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => done('Link copied'), () => done('Copy the link below'));
+            } else {
+                done('Copy the link below');
+            }
+        }
+
         // Page titles: each view gets its own browser-tab title. Google
         // Analytics records page views (including in-page navigation) under
         // the current title, so this is what makes individual articles show
@@ -3213,6 +3287,17 @@
                             <span id="like-count-${article.id}">—</span>
                             <span id="like-label-${article.id}">${hasLiked(article.id) ? 'Liked' : 'Like'}</span>
                         </button>
+                    </div>
+                    <div class="share-section">
+                        <span class="like-label">Share this article</span>
+                        <button class="like-btn" onclick="shareArticle(${article.id})" aria-label="Copy a shareable link to this article">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                            <span id="share-label-${article.id}">Copy link</span>
+                        </button>
+                        <span class="share-url">${shareUrl(article)}</span>
                     </div>
                 </div>
             `;
